@@ -1,5 +1,6 @@
 package com.ankur.RateLimiter.Service;
 
+import com.ankur.RateLimiter.Config.RateLimitConfig;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -12,8 +13,9 @@ import java.util.Collections;
 public class TokenBucketRateLimiter {
 
     private final StringRedisTemplate stringRedisTemplate;
-    private final int capacity;
-    private final double refillRate;   // ✅ double not int
+    private final RateLimitConfigService rateLimitConfigService;
+    private int capacity;
+    private double refillRate;   // ✅ double not int
     private final String keyPrefix;
 
     private static final DefaultRedisScript<Long> RATE_LIMIT_SCRIPT;
@@ -26,23 +28,23 @@ public class TokenBucketRateLimiter {
 
     public TokenBucketRateLimiter(
             StringRedisTemplate stringRedisTemplate,
-            @Value("${rate.limit.capacity}") int capacity,
-            @Value("${rate.limit.refill-rate}") double refillRate,   // ✅ double
+            RateLimitConfigService rateLimitConfigService,
             @Value("${rate.limit.key-prefix:rate_limit:}") String keyPrefix) {
         this.stringRedisTemplate = stringRedisTemplate;
-        this.capacity = capacity;
-        this.refillRate = refillRate;
+        this.rateLimitConfigService = rateLimitConfigService;
         this.keyPrefix = keyPrefix;
     }
 
-    public boolean allowRequest(String userId) {
-        String key = keyPrefix + userId;   // ✅ namespaced key
+    public boolean allowRequest(String userId, RateLimitConfig rateLimitConfig) {
+        String key = keyPrefix + userId;
+        this.capacity = rateLimitConfig.getCapacity();
+        this.refillRate = rateLimitConfig.getRefillRate();
 
         Long result = stringRedisTemplate.execute(
                 RATE_LIMIT_SCRIPT,
                 Collections.singletonList(key),
-                String.valueOf(capacity),
-                String.valueOf(refillRate),
+                String.valueOf(this.capacity),
+                String.valueOf(this.refillRate),
                 String.valueOf(System.currentTimeMillis())
         );
 

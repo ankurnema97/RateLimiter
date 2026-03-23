@@ -1,10 +1,13 @@
 package com.ankur.RateLimiter.Filter;
 
+import com.ankur.RateLimiter.Config.RateLimitConfig;
+import com.ankur.RateLimiter.Service.RateLimitConfigService;
 import com.ankur.RateLimiter.Service.TokenBucketRateLimiter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -14,6 +17,10 @@ import java.io.IOException;
 public class RateLimiterFilter extends OncePerRequestFilter {
 
     private final TokenBucketRateLimiter tokenBucketRateLimiter;
+    private RateLimitConfig rateLimitConfig;
+
+    @Autowired
+    private RateLimitConfigService rateLimitConfigService;
 
     public RateLimiterFilter(TokenBucketRateLimiter tokenBucketRateLimiter) {
         this.tokenBucketRateLimiter = tokenBucketRateLimiter;
@@ -23,12 +30,15 @@ public class RateLimiterFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         String userId = request.getHeader("X-USER-ID");
+        String userType = request.getHeader("X-USER-TYPE");
 
         if (userId == null) {
             userId = request.getRemoteAddr();
         }
 
-        boolean allowed = tokenBucketRateLimiter.allowRequest(userId);
+        rateLimitConfig = rateLimitConfigService.getConfig(userType);
+
+        boolean allowed = tokenBucketRateLimiter.allowRequest(userId, rateLimitConfig);
 
         if(!allowed) {
             response.setStatus(429);
