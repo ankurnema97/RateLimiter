@@ -35,8 +35,8 @@ public class TokenBucketRateLimiter {
         this.keyPrefix = keyPrefix;
     }
 
-    public boolean allowRequest(String userId, RateLimitConfig rateLimitConfig) {
-        String key = keyPrefix + userId;
+    public boolean allowRequest(String userId, RateLimitConfig rateLimitConfig, String endpoint) {
+        String key = keyPrefix + userId + ":" + endpoint;
         this.capacity = rateLimitConfig.getCapacity();
         this.refillRate = rateLimitConfig.getRefillRate();
 

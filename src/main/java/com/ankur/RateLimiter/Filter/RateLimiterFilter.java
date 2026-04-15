@@ -31,14 +31,15 @@ public class RateLimiterFilter extends OncePerRequestFilter {
 
         String userId = request.getHeader("X-USER-ID");
         String userType = request.getHeader("X-USER-TYPE");
+        String endpoint = request.getRequestURI();
 
         if (userId == null) {
             userId = request.getRemoteAddr();
         }
 
-        rateLimitConfig = rateLimitConfigService.getConfig(userType);
+        rateLimitConfig = rateLimitConfigService.getConfig(userType, endpoint);
 
-        boolean allowed = tokenBucketRateLimiter.allowRequest(userId, rateLimitConfig);
+        boolean allowed = tokenBucketRateLimiter.allowRequest(userId, rateLimitConfig, endpoint);
 
         if(!allowed) {
             response.setStatus(429);

@@ -15,8 +15,8 @@ public class RateLimitConfigService {
     @Autowired
     private StringRedisTemplate redisTemplate;
 
-    public RateLimitConfig getConfig(String userType) {
-        String key = "rate-limit-config:" + userType;
+    public RateLimitConfig getConfig(String userType, String endpoint) {
+        String key = "rate-limit-config:" + userType + ":" + endpoint;
 
         Map<Object, Object> map = redisTemplate.opsForHash().entries(key);
         RateLimitConfig rateConfig = new RateLimitConfig();

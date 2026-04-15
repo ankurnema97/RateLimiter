@@ -1,13 +1,12 @@
 package com.ankur.RateLimiter.Config;
 
+import lombok.Setter;
+
 public class RateLimitConfig {
 
+    @Setter
     private int capacity;
     private double refillRate;
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
 
     public void setRefillRate(int refillRate) {
         this.refillRate = refillRate;

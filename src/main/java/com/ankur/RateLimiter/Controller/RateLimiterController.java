@@ -25,16 +25,6 @@ public class RateLimiterController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<String> checkRateLimit(@PathVariable String userId) {
-        this.rateLimitConfig = rateLimitConfigService.getConfig("free");
-        boolean allowed = rateLimiterService.allowRequest(userId, rateLimitConfig);
-
-        if (allowed) {
-            return ResponseEntity.ok("Request allowed");
-        } else {
-            // ✅ 429 is the correct HTTP status for rate limiting
-            return ResponseEntity
-                    .status(HttpStatus.TOO_MANY_REQUESTS)
-                    .body("Rate limit exceeded. Try again later.");
-        }
+        return ResponseEntity.ok("Request sucessful for "+ userId);
     }
 }
